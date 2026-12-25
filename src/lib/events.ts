@@ -186,8 +186,8 @@ export async function loadEvents(url = "/events.json"): Promise<EventData> {
 /** For past/now/layout only: an event with no end counts as one hour long. */
 export const endOf = (e: UpnextEvent) => e.end ?? new Date(e.start.getTime() + 3_600_000);
 export const isPast = (e: UpnextEvent, now: Date = NOW) => endOf(e) <= now;
-/** Happening right now (needs a real end). */
-export const isNow = (e: UpnextEvent, now: Date = NOW) => !!e.end && e.start <= now && e.end > now;
+/** Happening right now. With no posted end, an event counts as on for an hour (endOf), matching isPast. */
+export const isNow = (e: UpnextEvent, now: Date = NOW) => e.start <= now && endOf(e) > now;
 
 /** Events starting on `day`, by start time. */
 export const dayEvents = (events: UpnextEvent[], day: Date) =>

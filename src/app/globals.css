@@ -415,6 +415,12 @@ html.theme-anim *::after {
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
   box-shadow: 0 1px 0 var(--line);
 }
+/* phone /search: the field leads (desktop keeps the bar, which holds the search box) */
+@media (max-width: 899px) {
+  .topbar.on-search {
+    display: none;
+  }
+}
 .topbar-in {
   height: var(--topbar-h);
   display: flex;
@@ -473,8 +479,8 @@ html.theme-anim *::after {
 /* theme toggle */
 .themebtn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   border-radius: 50%;
   display: grid;
@@ -1366,11 +1372,12 @@ html.theme-anim *::after {
 .sr-sk i { display: block; height: 12px; width: 60%; border-radius: 6px; background: var(--wash-2); }
 .sr-sk i + i { width: 40%; }
 
-/* the /search page: the field and chips stay pinned under the top bar */
+/* the /search page: the field and chips stay pinned to the top (under the top bar on desktop) */
 .sr-pagewrap { margin: -16px -16px 0; }
 .sr-page .sr-top {
   position: sticky;
-  top: var(--topbar-h);
+  top: 0;
+  padding-top: calc(12px + env(safe-area-inset-top));
   z-index: 5;
   background: var(--bg);
 }
@@ -1498,7 +1505,7 @@ html.theme-anim *::after {
 
   .sr-cancel { display: none; }
   .sr-pagewrap { margin: 0 auto; max-width: 760px; }
-  .sr-page .sr-top { padding: 4px 0 12px; }
+  .sr-page .sr-top { top: var(--topbar-h); padding: 4px 0 12px; }
   .sr-page .sr-body { padding: 0 0 24px; }
 
   .club-head { flex-direction: row; align-items: flex-start; gap: 24px; }

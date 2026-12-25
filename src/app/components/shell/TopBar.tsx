@@ -12,11 +12,12 @@ const TABS = [
   { href: "/calendar", label: "Calendar" },
 ];
 
-/** Sticky top bar: logo, Home/Calendar tabs and search (desktop), today's date (phone), theme toggle. */
+/** Sticky top bar: logo, Home/Calendar tabs and search (desktop), today's date (phone), theme toggle.
+ *  On phone /search it steps aside so the search field comes first, as in the prototype. */
 export default function TopBar() {
   const pathname = usePathname();
   return (
-    <header className="topbar">
+    <header className={`topbar${pathname === "/search" ? " on-search" : ""}`}>
       <div className="topbar-in">
         <Logo />
         <nav className="tabs" aria-label="Main">
