@@ -16,10 +16,10 @@ export default function SearchBox() {
   const [open, setOpen] = useState(false);
 
   const close = useCallback(() => {
+    // Focus goes back to the button before the palette unmounts, so a pick that opens the event panel
+    // records the button as its opener (and the panel then takes focus itself).
+    button.current?.focus({ preventScroll: true });
     setOpen(false);
-    requestAnimationFrame(() => {
-      if (!document.querySelector(".evp")) button.current?.focus({ preventScroll: true });
-    });
   }, []);
 
   useEffect(() => {

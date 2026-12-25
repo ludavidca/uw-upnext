@@ -98,4 +98,9 @@ Each worker owns one folder. Pages only import from these folders.
 Rules:
 - Open an event by linking to `eventHref(pathname, params, id)`. Never mount a panel yourself.
 - Put shared additions (a new token, an icon, a date helper) in the shell, `globals.css` or `src/lib/`, in small separate commits, so that parallel PRs don't conflict.
-- The old components in `src/app/components/*.tsx` are unused and get deleted in phase 3.
+
+## Motion
+
+- **Load intro** (`shell/Intro.tsx`). It runs once per session, takes about 1 s, and any tap or key skips it. It is off under reduced motion. `IntroScript` decides before first paint, so it never flashes. The page renders underneath, so LCP isn't held back. Add `?intro` to force it and `?intro=0` to skip it.
+- **Shared-element hero** (`shell/heroMorph.tsx`). The image of the card or row you clicked morphs into the panel hero through React `<ViewTransition name="evp-hero">`. Closing reverses it with the `evp-close` transition type. Image sources use `<HeroAnchor>`. The panel's view transitions must stay direct children of a fragment: a new host element around them stops `enter` and `exit` from firing.
+- **Page steps.** Home, Calendar and Search slide in nav order (`pageTypes` in `src/lib/routes.ts`). Opacity hands over within 100 ms, so old and new text never overlap.

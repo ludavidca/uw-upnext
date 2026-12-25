@@ -11,6 +11,7 @@ import { useEvents } from "@/lib/useEvents";
 import Icon from "../shell/Icon";
 import ResultRow from "../search/ResultRow";
 import { LAST_DAY, inWindow } from "../search/model";
+import { timeUnknown } from "../calendar/model";
 import ClubAvatar from "./ClubAvatar";
 import EventMedia from "./EventMedia";
 
@@ -19,7 +20,7 @@ function ClubCard({ event: e, href, open, eager }: { event: UpnextEvent; href: s
     <Link className={`club-card ${open ? "is-open" : ""}`} href={href} scroll={false} aria-current={open ? "true" : undefined}>
       <EventMedia event={e} variant="card" eager={eager} />
       <span className="club-meta tabular">
-        {shortDay(e.start)} · {timeRange(e.start, e.end)}
+        {shortDay(e.start)} · {timeUnknown(e) ? "Time not posted" : timeRange(e.start, e.end)}
         {isNow(e) && <span className="pill">Now</span>}
       </span>
       <span className="club-ctitle">{e.title}</span>

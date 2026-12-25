@@ -75,6 +75,9 @@ export default function SearchView({ variant, q, onQ, chips, onChips, inputRef, 
       <div className="sr-empty" role="alert">
         <h2>Couldn’t load events</h2>
         <p>Check your connection, then reload the page.</p>
+        <button type="button" className="btn btn-quiet" onClick={() => location.reload()}>
+          Reload
+        </button>
       </div>
     );
   } else if (!results.length) {
