@@ -46,7 +46,7 @@ export default function Navbar({onLogoClick, onSearch, setCategory, allEvents}:N
           src="./logo.svg"
           alt="Logo"
           onClick={handleLogoClick}
-          className="mx-5 mb-2 w-30 h-16 "
+          className="mx-5 mb-2 w-auto h-16 "
         />
       </div>
 
@@ -56,7 +56,7 @@ export default function Navbar({onLogoClick, onSearch, setCategory, allEvents}:N
         <input
           type="text"
           placeholder="Search Topics"
-          className="flex-grow p-3 pl-10 pr-10 rounded-full bg-transparent transition-transform transform gradient-searchbar w-72 sm:hover:w-96 sm:hover:scale-110 text-center text-white"
+          className="grow p-3 pl-10 pr-10 rounded-full bg-transparent transition-transform transform gradient-searchbar w-72 sm:hover:w-96 sm:hover:scale-110 text-center text-white"
           onChange={handleIndexChange}
           onKeyPress={handleKeyPress}
           value={query}

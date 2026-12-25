@@ -150,7 +150,7 @@ export default function CategoryPage({
             <p className="text-white text-md ml-3">Past Events</p>
           </div>
         </div>
-        <div className="sm:block  w-[100%]">
+        <div className="sm:block  w-full">
           {noEvents ? (
             <p className="px-5 sm:px-10 py-3 pt-2 font-medium text-white">
               No Events Found

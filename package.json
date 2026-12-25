@@ -6,58 +6,45 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@faker-js/faker": "^8.4.1",
-    "@prisma/client": "^5.17.0",
-    "@radix-ui/react-slot": "^1.1.0",
-    "@radix-ui/react-switch": "^1.1.0",
-    "@vercel/analytics": "^1.3.1",
-    "@vercel/postgres": "^0.9.0",
-    "class-variance-authority": "^0.7.0",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@radix-ui/react-switch": "^1.4.6",
+    "@vercel/analytics": "^2.0.1",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "date-fns": "^3.6.0",
-    "ics": "^3.7.6",
-    "lucide-react": "^0.436.0",
-    "mongodb": "^6.8.0",
-    "next": "^14.2.5",
-    "react": "^18.3.1",
-    "react-day-picker": "^8.10.1",
-    "react-dom": "^18.3.1",
-    "react-icons": "^5.2.1",
-    "react-slick": "^0.30.2",
-    "shadcn": "^1.0.0",
-    "slick-carousel": "^1.8.1",
-    "tailwind": "^4.0.0",
-    "tailwind-merge": "^2.5.2",
-    "tailwindcss-animate": "^1.0.7",
-    "together-ai": "^0.6.0-alpha.4"
+    "date-fns": "^4.4.0",
+    "ics": "^3.14.0",
+    "lucide-react": "^1.96.0",
+    "mongodb": "^8.0.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-slick": "^0.31.0",
+    "slick-carousel": "^2.0.0",
+    "tailwind-merge": "^3.7.3",
+    "together-ai": "^1.4.0"
   },
   "devDependencies": {
-    "@snaplet/copycat": "^5.0.0",
-    "@snaplet/seed": "^0.97.20",
-    "@types/node": "^20.14.12",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/react-slick": "^0.23.13",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.5",
-    "postcss": "^8",
-    "prisma": "^5.17.0",
-    "tailwindcss": "^3.4.1",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.5.4"
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3"
   },
   "description": "This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).",
   "main": "index.js",
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "prisma": {
-    "seed": "npx tsx prisma/seed/seed.ts"
-  },
-  "@snaplet/seed": {
-    "config": "prisma\\seed\\seed.config.ts"
+  "engines": {
+    "node": "26.x"
   }
 }

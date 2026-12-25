@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { events } from "./types/eventType";
 import { formatUnixTime } from "./functions/gettime";
 import Image from "next/image";
-import { isNull } from "util";
 import * as ics from "ics"
 import { EventAttributes } from "ics";
 
@@ -127,7 +126,7 @@ export default function EventMain({ title, details, start_time, end_time, clubNa
       >
         <div className="mx-auto my-auto  w-full sm:w-11/12 max-w-4xl sm:rounded-[4rem] eventMain bg-white">
           <img
-            className="relative mr-[5%] hidden sm:flex float-end z-20 -translate-y-[-150%]"
+            className="relative mr-[5%] hidden sm:flex float-end z-20 translate-y-[150%]"
             src="./crossbutton.svg"
             onClick={onClose}
           ></img>{" "}
@@ -135,7 +134,7 @@ export default function EventMain({ title, details, start_time, end_time, clubNa
             <div className="w-full h-fit md:w-1/2 my-8 ml-0 md:ml-10">
               <div className="flex flex-col w-full">
                 <img
-                  className="mb-[2%] w-6 mr-16 inline sm:hidden self-end -translate-y-[-250%]"
+                  className="mb-[2%] w-6 mr-16 inline sm:hidden self-end translate-y-[250%]"
                   src="./crossbuttonMobile.svg"
                   onClick={onClose}
                 ></img>
@@ -219,7 +218,7 @@ export default function EventMain({ title, details, start_time, end_time, clubNa
               {" "}
               {/* Side 2 */}
               <div className="flex flex-row">
-                <p className="text-3xl mb-1 inline w-[80%] sm:max-w-[100%] text-white">
+                <p className="text-3xl mb-1 inline w-[80%] sm:max-w-full text-white">
                   {" "}
                   {title}{" "}
                 </p>
@@ -242,7 +241,7 @@ export default function EventMain({ title, details, start_time, end_time, clubNa
                   Add to Calendar{" "}
                 </button>
               </div>
-              <hr className="w-[80%] sm:w-[100%] mb-3"></hr>
+              <hr className="w-[80%] sm:w-full mb-3"></hr>
               <p className="w-[80%] sm:w-full h-[60%] text-base mb-8 text-white overflow-y-scroll hide-scrollbar">
                 {" "}
                 {description}{" "}

@@ -39,7 +39,7 @@ const Timeline: React.FC<TimelineProps> = ({ events, onClick, eventsPerPage = 20
     <div ref={timelineRef} className="sm:flex flex-col">
     <div className="flex flex-col ml-0 sm:ml-20 sm:border-l-4 sm:border-gray-200">
       {timelineData.map(([date, eventsForDate], index) => (
-        <div className="transform -translate-x-[0.7%]" key={index}>
+        <div className="transform translate-x-[-0.7%]" key={index}>
           <div>
             <div className="flex items-center">
               <Image
@@ -90,7 +90,7 @@ const Timeline: React.FC<TimelineProps> = ({ events, onClick, eventsPerPage = 20
       <div className="flex flex-col items-center">
       <div className="flex justify-center items-center gap-4 py-4">
         <button
-          className="p-2 bg-gray-200 rounded disabled:opacity-50"
+          className="p-2 bg-gray-200 rounded-sm disabled:opacity-50"
           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
           disabled={currentPage === 1}
           aria-label="Previous Page"
@@ -109,13 +109,13 @@ const Timeline: React.FC<TimelineProps> = ({ events, onClick, eventsPerPage = 20
               if (val > totalPages) val = totalPages;
               setCurrentPage(val); 
             }}
-            className="w-12 px-2 py-1 rounded bg-transparent text-white border-2 border-gray-300 focus:outline-none"
+            className="w-12 px-2 py-1 rounded-sm bg-transparent text-white border-2 border-gray-300 focus:outline-hidden"
             style={{ textAlign: "center" }}
           />
           of {totalPages}
         </span>
         <button
-          className="p-2 bg-gray-200 rounded disabled:opacity-50"
+          className="p-2 bg-gray-200 rounded-sm disabled:opacity-50"
           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
           disabled={currentPage === totalPages || totalPages === 0}
           aria-label="Next Page"
