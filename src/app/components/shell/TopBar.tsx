@@ -1,0 +1,37 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import Logo from "./Logo";
+import SearchBox from "./SearchBox";
+import ThemeToggle from "./ThemeToggle";
+import TopDate from "./TopDate";
+
+const TABS = [
+  { href: "/", label: "Home" },
+  { href: "/calendar", label: "Calendar" },
+];
+
+/** Sticky top bar: logo, Home/Calendar tabs and search (desktop), today's date (phone), theme toggle. */
+export default function TopBar() {
+  const pathname = usePathname();
+  return (
+    <header className="topbar">
+      <div className="topbar-in">
+        <Logo />
+        <nav className="tabs" aria-label="Main">
+          {TABS.map((t) => (
+            <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+        <Suspense fallback={<div className="searchfield" aria-hidden="true" />}>
+          <SearchBox />
+        </Suspense>
+        <TopDate />
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+}
