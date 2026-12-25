@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
+import { pageTypes } from "@/lib/routes";
 import Icon, { type IconName } from "./Icon";
 
 const ITEMS: { href: string; label: string; icon: IconName }[] = [
@@ -28,7 +29,7 @@ export default function BottomNav() {
     >
       <span className="bnav-pill" aria-hidden="true" />
       {ITEMS.map((i, n) => (
-        <Link key={i.href} href={i.href} aria-current={n === active ? "page" : undefined}>
+        <Link key={i.href} href={i.href} aria-current={n === active ? "page" : undefined} transitionTypes={pageTypes(pathname, i.href)}>
           <Icon name={i.icon} />
           {i.label}
         </Link>

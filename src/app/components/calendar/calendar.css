@@ -1188,18 +1188,18 @@
   .cal-dchip.sel {
     transform: rotate(-3deg);
   }
-  /* no movement: calendar steps become a short crossfade */
+  /* no movement: calendar steps hand over with a short fade (old out, then new in, ~10ms overlap) */
   ::view-transition-old(.cal-fwd),
   ::view-transition-old(.cal-back),
   ::view-transition-old(.cal-zin),
   ::view-transition-old(.cal-zout) {
-    animation: cal-fade-out 0.12s ease both;
+    animation: cal-fade-out 70ms ease both;
   }
   ::view-transition-new(.cal-fwd),
   ::view-transition-new(.cal-back),
   ::view-transition-new(.cal-zin),
   ::view-transition-new(.cal-zout) {
-    animation: cal-fade-in 0.12s ease both;
+    animation: cal-fade-in 80ms ease 60ms both;
   }
   ::view-transition-group(.cal-fwd),
   ::view-transition-group(.cal-back),

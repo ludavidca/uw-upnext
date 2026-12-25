@@ -5,6 +5,7 @@
 //   - `photo`: true when the image looks like a photo (busy everywhere) rather than a flat poster.
 // Only same-origin images can be read (WUSA's remote photos can't), so those fall back to the plain mat.
 import { useEffect, useState } from "react";
+import { smallImageSrc } from "./heroImage";
 
 export interface ImageInfo {
   tint: string | null;
@@ -103,7 +104,7 @@ export function imageInfo(src: string, id: string): Promise<ImageInfo> {
       resolve(info);
     };
     img.onerror = () => resolve(NONE);
-    img.src = src;
+    img.src = smallImageSrc(src); // a small resized copy: the analysis reads a tiny canvas anyway
   }).then((info) => {
     cache.set(src, info);
     pending.delete(src);

@@ -431,13 +431,17 @@ html.theme-anim *::after {
   margin: 0 auto;
 }
 
-/* logo: the hand-drawn U·W mark + "Upnext". The mark's box is exactly its stroke bounds
-   (viewBox trimmed): top = cap height, bottom = baseline, so it lines up with the wordmark. */
+/* logo: the hand-drawn U·W mark + "Upnext" (prototypes/f2-simple + campus-skin).
+   The U is drawn to the wordmark U's proportions, W a touch wider. The viewBox (47.4 x 17) is the stroke
+   skeleton and the stroke overhangs it by half its width: side margins absorb the overhang (so the gap is
+   measured from the ink), and the box is lifted by it, because a flex item without a text baseline sits its
+   box bottom on the baseline. Net: at any --sw the ink spans cap height to 2% below the baseline.
+   --sw (viewBox units) 5.8 matches Unbounded 700's stems: ~3.5px at 18px, the U ink ~13.6px = the wordmark U. */
 .logo {
   --cap: 0.75em;
   display: flex;
   align-items: baseline;
-  gap: 0.34em;
+  gap: 0.3em;
   font-family: var(--display);
   font-weight: 700;
   font-size: 18px;
@@ -447,18 +451,79 @@ html.theme-anim *::after {
   color: var(--ink);
 }
 .logo .mark {
-  height: calc(var(--cap) * 1.02);
-  width: calc(var(--cap) * 1.02 * 43.4 / 20.4);
-  margin-bottom: calc(var(--cap) * -0.02);
+  --sw: 5.8;
+  --u: calc(var(--cap) * 1.02 / (17 + var(--sw)));
+  width: calc(var(--u) * 47.4);
+  height: calc(var(--u) * 17);
   flex: none;
   overflow: visible;
+  margin: 0 calc(var(--u) * var(--sw) / 2);
+  position: relative;
+  top: calc(var(--cap) * 0.02 - var(--u) * var(--sw) / 2);
 }
 .logo .mark path {
   fill: none;
   stroke: var(--accent-text);
-  stroke-width: 3.4;
+  stroke-width: calc(var(--sw) * 1px);
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* load intro (shell/Intro.tsx): the lockup draws itself, then hands over to the top-bar logo */
+.intro {
+  display: none;
+}
+html.intro-on .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: default;
+}
+html.intro-on .topbar .logo {
+  opacity: 0;
+}
+/* the tabs wait for the lockup to dock beside them, then fade in */
+html.intro-on .topbar .tabs {
+  opacity: 0;
+}
+.topbar .tabs {
+  transition: opacity 0.22s var(--ease);
+}
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.intro-y {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.intro-lock {
+  position: absolute;
+  margin: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  visibility: hidden; /* until measured and placed */
+}
+.intro-lock.on {
+  visibility: visible;
+}
+.intro-lock .mark path {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.12; /* the hidden dash end sits far enough back that its round cap stays out of sight */
+}
+.intro-lock .wordmark {
+  transform-origin: 0 60%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.intro-on .intro {
+    display: none;
+  }
+  html.intro-on .topbar .logo {
+    opacity: 1;
+  }
 }
 .logo .wordmark {
   display: block;
@@ -883,27 +948,24 @@ html.theme-anim *::after {
 }
 
 /* ---------- event panel: phone sheet ---------- */
-.evp-ov {
+/* The veil and the panel are siblings, not wrapped: a <ViewTransition> only animates an entrance when no
+   newly inserted element sits around it. */
+.evp-veil {
   position: fixed;
   inset: 0;
   z-index: 40;
-  pointer-events: none;
-}
-.evp-veil {
-  position: absolute;
-  inset: 0;
   pointer-events: auto;
   background: var(--ev-veil);
   -webkit-backdrop-filter: blur(var(--ev-blur));
   backdrop-filter: blur(var(--ev-blur));
-  animation: ev-fade 0.25s var(--ease);
 }
 .evp {
   /* inside the raised surface, rings and nested cards key off the panel colour, and mats are calmer */
   --ring-c: var(--panel);
   --card: var(--panel-card);
   --mat-mix: 18%;
-  position: absolute;
+  position: fixed;
+  z-index: 40;
   left: 0;
   right: 0;
   bottom: 0;
@@ -916,7 +978,6 @@ html.theme-anim *::after {
   color: var(--ink);
   border-radius: 28px 28px 0 0;
   box-shadow: var(--panel-hi), var(--sheet-drop);
-  animation: evp-up 0.32s var(--ease);
 }
 [data-theme="dark"] .evp {
   --mat-mix: 16%;
@@ -928,10 +989,6 @@ html.theme-anim *::after {
 .evp:focus {
   outline: none; /* the sheet takes focus on open as a container; its controls keep their own rings */
 }
-@keyframes evp-up { from { transform: translateY(100%); } }
-@keyframes evp-down { to { transform: translateY(100%); } }
-.evp-ov.is-closing .evp { animation: evp-down 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
-.evp-ov.is-closing .evp-veil { animation: ev-fade-out 0.2s var(--ease) forwards; }
 
 .evp-top {
   position: relative;
@@ -1479,22 +1536,16 @@ html.theme-anim *::after {
 @media (min-width: 900px) {
   /* the panel floats inset from the edges on a layered shadow; it overlays, the page never reflows.
      The veil is click-through, so a row behind switches the event; the top bar stays sharp. */
-  .evp-ov { top: var(--topbar-h); }
-  .evp-veil { pointer-events: none; }
+  .evp-veil { top: var(--topbar-h); pointer-events: none; }
   .evp {
-    top: 12px;
+    top: calc(var(--topbar-h) + 12px);
     right: 12px;
     bottom: 12px;
     left: auto;
     width: 420px;
     border-radius: 28px;
     box-shadow: var(--panel-hi), var(--panel-shadow);
-    /* opacity settles fast and movement continues, so it's never see-through over text */
-    animation: ev-fade 0.09s linear, evp-in 0.3s var(--ease);
   }
-  @keyframes evp-in { from { transform: translateX(32px); } }
-  @keyframes evp-out { to { opacity: 0; transform: translateX(24px); } }
-  .evp-ov.is-closing .evp { animation: evp-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
   .evp-top { padding: 16px 18px 8px; }
   .evp-grab, .evp-ico-phone { display: none; }
   .evp-ico-desk { display: block; }
@@ -1517,8 +1568,161 @@ html.theme-anim *::after {
 
 @media (prefers-reduced-motion: reduce) {
   /* no movement; a short fade is kept where it confirms a change */
-  .evp, .sp-panel, .evp-toast { animation: ev-fade 0.15s ease !important; }
-  .evp-ov.is-closing .evp, .evp-ov.is-closing .evp-veil { animation: none !important; }
+  .sp-panel, .evp-toast { animation: ev-fade 0.15s ease !important; }
   .sr-row, .sr-row mark::before, .ev-media img, .ev-media-card, .evp-caret { animation: none !important; transition: none !important; }
   .ev-media img { filter: none; }
+}
+
+/* ==========================================================================
+   motion (phase 3): view transitions for the event panel and its shared hero, and page steps.
+   React tags snapshots with the classes named in <ViewTransition> props; types come from
+   addTransitionType / <Link transitionTypes>. Clicks during a transition reach the live page.
+   ========================================================================== */
+::view-transition {
+  pointer-events: none;
+}
+
+/* ---------- shared-element hero (shell/heroMorph.tsx) ----------
+   The tapped picture's box grows into the panel's hero. The hero's snapshot is opaque from the first frame
+   and only moves, so the morph never shows text through it; the empty anchor side fades at once.
+   Closing reverses: the hero shrinks onto the picture still opaque, then dissolves into it at the very end. */
+.hero-anchor,
+.hero-anchor-box {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ev-media-hero img {
+  opacity: 1;
+  filter: none;
+  transition: none; /* arrives decoded (React holds the transition for it); no fade to sit through */
+}
+::view-transition-group(.evp-hero) {
+  z-index: 1;
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-image-pair(.evp-hero) {
+  overflow: hidden;
+  border-radius: 22px;
+}
+::view-transition-old(.evp-hero),
+::view-transition-new(.evp-hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal; /* one opaque layer over a fading one, never a plus-lighter sum */
+}
+::view-transition-new(.evp-hero) {
+  animation: none;
+}
+::view-transition-old(.evp-hero) {
+  animation: ev-fade-out 60ms linear both;
+}
+:root:active-view-transition-type(evp-close)::view-transition-group(.evp-hero) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+:root:active-view-transition-type(evp-close)::view-transition-old(.evp-hero) {
+  animation: evp-hero-settle 0.3s linear both;
+}
+@keyframes evp-hero-settle {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- event panel transitions (EventPanel.tsx) ----------
+   The panel is opaque in every frame, so the page never prints through it. Phone: the sheet rises from the
+   bottom edge and drops back. Desktop: a clip sweeps it in from the right edge while it drifts 16px; it
+   leaves the same way, faster. (The negative insets keep its shadow in the reveal.) */
+::view-transition-group(.evp-in),
+::view-transition-group(.evp-out) {
+  animation-duration: 0.32s;
+}
+::view-transition-new(.evp-in) {
+  animation: evp-sheet-up 0.34s var(--ease) both;
+}
+::view-transition-old(.evp-out) {
+  animation: evp-sheet-down 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.evp-veil-in) {
+  animation: ev-fade 0.26s var(--ease) both;
+}
+::view-transition-old(.evp-veil-out) {
+  animation: ev-fade-out 0.22s var(--ease) both;
+}
+@keyframes evp-sheet-up { from { transform: translateY(100%); } }
+@keyframes evp-sheet-down { to { transform: translateY(100%); } }
+@keyframes evp-panel-in {
+  from { clip-path: inset(-60px -60px -60px 100%); transform: translateX(16px); }
+  to { clip-path: inset(-60px); transform: none; }
+}
+@keyframes evp-panel-out {
+  from { clip-path: inset(-60px); transform: none; }
+  to { clip-path: inset(-60px -60px -60px 100%); transform: translateX(16px); }
+}
+@media (min-width: 900px) {
+  ::view-transition-new(.evp-in) {
+    animation: evp-panel-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  ::view-transition-old(.evp-out) {
+    animation: evp-panel-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+/* ---------- page steps: Home, Calendar, Search (layout.tsx; same 18px slide as the calendar's) ---------- */
+::view-transition-group(.page-fwd),
+::view-transition-group(.page-back) {
+  animation-duration: 0.26s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(.page-fwd) { animation: page-out-l 0.16s var(--ease) both; }
+::view-transition-new(.page-fwd) { animation: page-in-r 0.24s var(--ease) 0.04s both; }
+::view-transition-old(.page-back) { animation: page-out-r 0.16s var(--ease) both; }
+::view-transition-new(.page-back) { animation: page-in-l 0.24s var(--ease) 0.04s both; }
+/* the calendar's view toggle is its own group (it holds still during calendar steps): on a page step it
+   arrives with the page */
+:root:active-view-transition-type(page-fwd)::view-transition-new(cal-seg) { animation: page-in-r 0.24s var(--ease) 0.04s both; }
+:root:active-view-transition-type(page-back)::view-transition-new(cal-seg) { animation: page-in-l 0.24s var(--ease) 0.04s both; }
+@keyframes page-in-r { from { opacity: 0; transform: translateX(18px); } }
+@keyframes page-in-l { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes page-out-l { to { opacity: 0; transform: translateX(-18px); } }
+@keyframes page-out-r { to { opacity: 0; transform: translateX(18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No travel, and no double exposure: the hero stays inside its panel (no shared element), the panel swaps
+     in place while the veil carries the change, and pages hand over with a ~10ms overlap. */
+  .hero-anchor-box,
+  .ev-media-hero {
+    view-transition-name: none !important;
+  }
+  ::view-transition-group(.evp-in),
+  ::view-transition-group(.evp-out),
+  ::view-transition-group(.evp-veil-in),
+  ::view-transition-group(.evp-veil-out),
+  ::view-transition-group(.page-fwd),
+  ::view-transition-group(.page-back) {
+    animation: none !important;
+  }
+  ::view-transition-new(.evp-in),
+  ::view-transition-old(.evp-out) {
+    animation: none !important;
+  }
+  ::view-transition-new(.evp-veil-in) {
+    animation: ev-fade 0.12s ease both !important;
+  }
+  ::view-transition-old(.evp-veil-out) {
+    animation: ev-fade-out 0.12s ease both !important;
+  }
+  ::view-transition-old(.page-fwd),
+  ::view-transition-old(.page-back) {
+    animation: ev-fade-out 70ms ease both !important;
+  }
+  ::view-transition-new(.page-fwd),
+  ::view-transition-new(.page-back),
+  :root:active-view-transition-type(page-fwd)::view-transition-new(cal-seg),
+  :root:active-view-transition-type(page-back)::view-transition-new(cal-seg) {
+    animation: ev-fade 80ms ease 60ms both !important;
+  }
 }

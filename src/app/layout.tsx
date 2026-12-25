@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Unbounded } from "next/font/google";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { EventsProvider } from "@/lib/useEvents";
+import { PAGE_VT } from "@/lib/routes";
+import { PanelProvider } from "./components/shell/heroMorph";
 import TopBar from "./components/shell/TopBar";
 import BottomNav from "./components/shell/BottomNav";
 import EventPanelSlot from "./components/shell/EventPanelSlot";
 import ThemeScript, { THEME_COLORS } from "./components/shell/ThemeScript";
+import Intro, { IntroScript } from "./components/shell/Intro";
 import "./globals.css";
 
 const nunito = Nunito({ subsets: ["latin"], weight: ["500", "600", "700", "800", "900"], variable: "--font-nunito" });
@@ -30,16 +33,23 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${nunito.variable} ${unbounded.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <IntroScript />
       </head>
       <body>
         <EventsProvider>
-          <TopBar />
-          <main className="app-main">{children}</main>
-          <BottomNav />
-          <Suspense fallback={null}>
-            <EventPanelSlot />
-          </Suspense>
+          <PanelProvider>
+            <TopBar />
+            {/* Home, Calendar and Search slide in their tab order (types from the tab links) */}
+            <ViewTransition update={PAGE_VT} enter="none" exit="none" default="none">
+              <main className="app-main">{children}</main>
+            </ViewTransition>
+            <BottomNav />
+            <Suspense fallback={null}>
+              <EventPanelSlot />
+            </Suspense>
+          </PanelProvider>
         </EventsProvider>
+        <Intro />
         <Analytics />
       </body>
     </html>

@@ -3,7 +3,7 @@
 // Desktop: a raised panel floating over the right of the page, over a click-through veil, so the page
 // never reflows and clicking another row behind it switches events. Phone: a bottom sheet.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { NOW, isNow, isPast, longDay, sameDay, timeRange, TODAY, type UpnextEvent } from "@/lib/events";
 import { clubHref, googleCalendarUrl, icsHref, outlookCalendarUrl } from "@/lib/club";
 import Icon from "../shell/Icon";
@@ -20,8 +20,6 @@ export interface EventPanelProps {
   onClose: () => void;
 }
 
-const EXIT_MS = 200;
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isPhone = () => window.matchMedia("(max-width: 899px)").matches;
 
 function whenPill(e: UpnextEvent) {
@@ -40,15 +38,9 @@ export default function EventPanel({ id, event, loading, onClose }: EventPanelPr
   const sheet = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const [closing, setClosing] = useState(false);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
 
-  const close = useCallback(() => {
-    if (closing) return;
-    if (reducedMotion()) return onClose();
-    setClosing(true);
-    window.setTimeout(onClose, EXIT_MS);
-  }, [closing, onClose]);
+  const close = onClose; // the slot animates the close (a view transition) and then fixes the URL
 
   useFocusTrap(sheet);
 
@@ -130,8 +122,13 @@ export default function EventPanel({ id, event, loading, onClose }: EventPanelPr
   const isWusa = event?.account === "WUSA";
 
   return (
-    <div className={`evp-ov ${closing ? "is-closing" : ""}`}>
-      <div className="evp-veil" onClick={close} aria-hidden="true" />
+    <>
+      {/* The veil and the panel enter and leave in a view transition (globals.css, "event panel
+          transitions"); the hero inside is a shared element. */}
+      <ViewTransition enter="evp-veil-in" exit="evp-veil-out" default="none">
+        <div className="evp-veil" onClick={close} aria-hidden="true" />
+      </ViewTransition>
+      <ViewTransition enter="evp-in" exit="evp-out" default="none">
       <article
         ref={sheet}
         className="evp"
@@ -245,12 +242,13 @@ export default function EventPanel({ id, event, loading, onClose }: EventPanelPr
           </div>
         )}
       </article>
+      </ViewTransition>
       {toast && (
         <div key={toast.n} className="evp-toast" role="status">
           <Icon name="check" />
           <span>{toast.msg}</span>
         </div>
       )}
-    </div>
+    </>
   );
 }
