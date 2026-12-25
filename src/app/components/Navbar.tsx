@@ -2,18 +2,18 @@ import React, { useState, KeyboardEvent } from "react";
 import { FaArrowRight } from "react-icons/fa"; // Import an arrow icon from react-icons
 import { events } from "./types/eventType";
 import { Dispatch, SetStateAction } from "react";
-import { Switch } from "@/components/ui/switch";
+import { textSearch } from "./functions/textSearch";
 
 
 interface NavbarProps {
   onLogoClick: Dispatch<SetStateAction<events[]>>;
   onSearch: (results: events[]) => void;
   setCategory: (main: string) => void;
+  allEvents: events[];
 }
 
-export default function Navbar({onLogoClick, onSearch, setCategory}:NavbarProps) {
+export default function Navbar({onLogoClick, onSearch, setCategory, allEvents}:NavbarProps) {
   const [query, setQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleIndexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
@@ -28,26 +28,14 @@ export default function Navbar({onLogoClick, onSearch, setCategory}:NavbarProps)
 
   const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      vectordbSearch();
+      runSearch();
     }
   };
 
-  const vectordbSearch = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/vectorEvents?index=${query}`);
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-      const data = await res.json();
-      const results = data.results
-      onSearch(results); 
-    } catch (err) {
-      console.error("Fetch error:", err);
-    } finally {
-      setIsLoading(false);
-      setQuery("");
-    }
+  // Exact text search over events.json. The old vector search (api/vectorEvents) is kept but unused.
+  const runSearch = () => {
+    onSearch(textSearch(allEvents, query));
+    setQuery("");
   };
 
   return (
@@ -76,7 +64,7 @@ export default function Navbar({onLogoClick, onSearch, setCategory}:NavbarProps)
         {/* Arrow Icon */}
         <FaArrowRight
           className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-300 cursor-pointer sm:hidden"
-          onClick={vectordbSearch}
+          onClick={runSearch}
         />
       </div>
       {/* CTA Buttons */}
