@@ -1677,18 +1677,22 @@ html.intro-on .topbar .tabs {
   animation-duration: 0.26s;
   animation-timing-function: var(--ease);
 }
-::view-transition-old(.page-fwd) { animation: page-out-l 0.16s var(--ease) both; }
-::view-transition-new(.page-fwd) { animation: page-in-r 0.24s var(--ease) 0.04s both; }
-::view-transition-old(.page-back) { animation: page-out-r 0.16s var(--ease) both; }
-::view-transition-new(.page-back) { animation: page-in-l 0.24s var(--ease) 0.04s both; }
-/* the calendar's view toggle is its own group (it holds still during calendar steps): on a page step it
-   arrives with the page */
-:root:active-view-transition-type(page-fwd)::view-transition-new(cal-seg) { animation: page-in-r 0.24s var(--ease) 0.04s both; }
-:root:active-view-transition-type(page-back)::view-transition-new(cal-seg) { animation: page-in-l 0.24s var(--ease) 0.04s both; }
-@keyframes page-in-r { from { opacity: 0; transform: translateX(18px); } }
-@keyframes page-in-l { from { opacity: 0; transform: translateX(-18px); } }
-@keyframes page-out-l { to { opacity: 0; transform: translateX(-18px); } }
-@keyframes page-out-r { to { opacity: 0; transform: translateX(18px); } }
+/* opacity hands over quickly (old gone by 90ms, new from 100ms) while the slide keeps its calendar timing,
+   so the two pages never print over each other */
+::view-transition-old(.page-fwd) { animation: ev-fade-out 90ms linear both, page-out-l 0.16s var(--ease) both; }
+::view-transition-new(.page-fwd),
+:root:active-view-transition-type(page-fwd)::view-transition-new(cal-seg) {
+  animation: ev-fade 0.14s var(--ease) 0.1s both, page-in-r 0.24s var(--ease) 0.04s both;
+}
+::view-transition-old(.page-back) { animation: ev-fade-out 90ms linear both, page-out-r 0.16s var(--ease) both; }
+::view-transition-new(.page-back),
+:root:active-view-transition-type(page-back)::view-transition-new(cal-seg) {
+  animation: ev-fade 0.14s var(--ease) 0.1s both, page-in-l 0.24s var(--ease) 0.04s both;
+}
+@keyframes page-in-r { from { transform: translateX(18px); } }
+@keyframes page-in-l { from { transform: translateX(-18px); } }
+@keyframes page-out-l { to { transform: translateX(-18px); } }
+@keyframes page-out-r { to { transform: translateX(18px); } }
 
 @media (prefers-reduced-motion: reduce) {
   /* No travel, and no double exposure: the hero stays inside its panel (no shared element), the panel swaps
@@ -1705,9 +1709,16 @@ html.intro-on .topbar .tabs {
   ::view-transition-group(.page-back) {
     animation: none !important;
   }
-  ::view-transition-new(.evp-in),
+  ::view-transition-new(.evp-in) {
+    animation: none !important;
+  }
   ::view-transition-old(.evp-out) {
     animation: none !important;
+    opacity: 0; /* gone at once; the veil's fade carries the close */
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.12s !important;
   }
   ::view-transition-new(.evp-veil-in) {
     animation: ev-fade 0.12s ease both !important;

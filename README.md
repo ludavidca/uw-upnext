@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# UW Upnext
 
-## Getting Started
+What's on at the University of Waterloo tonight, tomorrow and this weekend: club events from Instagram, in one calendar.
 
-First, run the development server:
+UW Upnext started as a hackathon project. The team scraped club posts from Instagram and WUSA and turned them into events. This repo is now a frontend reskin over that original scraped data: a Home feed, a Day / Week / Month calendar, exact-text search, club pages, and an event panel that links back to each post.
+
+Live at [uwupnext.com](https://uwupnext.com).
+
+| Desktop, light | Desktop, dark |
+|---|---|
+| ![Home on desktop, light theme](docs/screenshots/desktop-light.png) | ![An event open over the week calendar, dark theme](docs/screenshots/desktop-dark.png) |
+
+| Phone, light | Phone, dark |
+|---|---|
+| ![Home on a phone, light theme](docs/screenshots/phone-light.png) | ![An event sheet on a phone, dark theme](docs/screenshots/phone-dark.png) |
+
+## Stack
+
+- Next.js 16 (App Router), React 19 and TypeScript.
+- Tailwind CSS 4, with design tokens as CSS variables. There's a light and a dark theme.
+- React `<ViewTransition>` handles page steps and the shared-element event hero.
+- Fonts are Unbounded and Nunito, through `next/font`.
+- Deployed on Vercel.
+
+## Run it
+
+Use Node 26 (see `engines` in package.json).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
+npm run build      # production build; `npm run lint` and `npx tsc --noEmit` should pass too
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+There's nothing to configure. The site reads `public/events.json` and the posters in `public/InstagramImages/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Notes
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- **Data.** Every event is a real scraped post. The scrape is from early 2024, so the app re-anchors the dates: it shifts every event by whole weeks so that the busiest week lands on the current week. Weekdays and times stay the same, and the demo clock is frozen at 4:40 PM today so "Tonight" always has something on. Nothing is invented: there are no prices, ratings or club bios.
+- **Search.** Search is exact text. Every word you type has to start a word in the title, description, location, club handle or categories. Accents and case don't matter. The original vector search (Together embeddings over MongoDB) is retired. Its API route, `src/app/api/vectorEvents`, is kept but unused.
+- **More detail.** `docs/frontend.md` covers the tokens, the shell, the data layer and the date rule.
