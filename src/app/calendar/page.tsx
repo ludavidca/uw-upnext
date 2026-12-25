@@ -1,27 +1,12 @@
-"use client";
-// Calendar: /calendar?view=day|week|month&date=YYYY-MM-DD.
-// Phase 2b builds the views in src/app/components/calendar/ and renders them here.
+// Calendar: /calendar?view=day|week|month&date=YYYY-MM-DD. The views live in src/app/components/calendar/.
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { longDay } from "@/lib/dates";
-import { parseCalendarParams } from "@/lib/routes";
-
-function CalendarSkeleton() {
-  const { view, date } = parseCalendarParams(useSearchParams());
-  return (
-    <section aria-labelledby="page-h">
-      <h1 id="page-h" className="display text-[21px]">Calendar</h1>
-      <p className="mt-2 font-semibold text-muted">
-        {view[0].toUpperCase() + view.slice(1)} view · {longDay(date)}
-      </p>
-    </section>
-  );
-}
+import CalendarView from "../components/calendar/CalendarView";
 
 export default function CalendarPage() {
+  // CalendarView reads useSearchParams, so it needs a Suspense boundary for static rendering
   return (
     <Suspense fallback={null}>
-      <CalendarSkeleton />
+      <CalendarView />
     </Suspense>
   );
 }
