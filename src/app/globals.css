@@ -678,3 +678,15 @@ html.theme-anim *::after {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   home (phase 2a): the poster mat that tints are mixed into (Home's Media)
+   ========================================================================== */
+:root {
+  --mat-base: #fffdf9;
+  --mat-mix: 26%;
+}
+:root[data-theme="dark"] {
+  --mat-base: #1d1c47;
+  --mat-mix: 36%;
+}
