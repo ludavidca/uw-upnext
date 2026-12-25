@@ -106,6 +106,7 @@ export default function SingleButtonPage() {
         setCategory={setSelectedCategory}
         onSearch={setSearchEvents}
         onLogoClick={setSearchEvents}
+        allEvents={allEvents}
       />
       {searchEvents.length > 0 && (
         <div className="flex-row sm:flex-row-reverse">
