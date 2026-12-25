@@ -5,7 +5,7 @@ This page covers what the foundation provides and where each view goes.
 
 ## Tokens
 
-The CSS variables live in `src/app/globals.css`: light values on `:root`, dark ones on `:root[data-theme="dark"]`. Tailwind exposes them under the same names, so `bg-card text-ink shadow-2` follows the theme automatically.
+The CSS variables live in `src/app/globals.css`: light values on `:root`, dark ones on `:root[data-theme="dark"]`. The `@theme inline` block at the top of the same file gives them Tailwind names (Tailwind 4; there's no tailwind.config), so `bg-card text-ink shadow-2` follows the theme automatically.
 
 | Kind | Tailwind | Variables |
 |---|---|---|
@@ -13,10 +13,10 @@ The CSS variables live in `src/app/globals.css`: light values on `:root`, dark o
 | Accent | `accent` (fills), `accent-text` (orange text, AA), `accent-soft`, `accent-line`, `accent-hover`, `on-accent`, `now`, `now-text` | same |
 | Stickers | `yellow`, `pink`, `sky`, `mint`, `lime`, `peri`, `sky-soft`, `pink-soft`, `yellow-soft`, `on-sticker` (navy text on stickers, both themes) | same |
 | Edges and focus | `edge`, `edge-press` (soft orange outlines), `focus` (focus ring) | same, plus `--warm-shadow` and `--ring-c` (the sticker rim) |
-| Radius | `rounded` 16px, `rounded-lg` 22px, `rounded-card` 24px, `rounded-sticker` 26px | `--r`, `--r-lg` |
+| Radius | `rounded-r` 16px, `rounded-lg` 22px, `rounded-card` 24px, `rounded-sticker` 26px | `--r`, `--r-lg` |
 | Shadow | `shadow-1`, `shadow-2`, `shadow-sticker`, `shadow-side` | `--shadow-1`, `--shadow-2`, `--sticker`, `--shadow-side` |
 | Type | `font-sans` (Nunito, body), `font-display` (Unbounded, headings) | `--sans`, `--display` |
-| Layout | `desk:` = 900px and up (the only breakpoint), `h-nav`, `h-topbar` | `--nav-h`, `--topbar-h` |
+| Layout | `desk:` = 900px and up (the only breakpoint), `h-nav`, `h-topbar`; `dark:` keys on `data-theme` | `--nav-h`, `--topbar-h` |
 
 Shared classes in `globals.css` (`@layer components`) are below. Use them rather than restyling these per view.
 - `.display`: the heading face.

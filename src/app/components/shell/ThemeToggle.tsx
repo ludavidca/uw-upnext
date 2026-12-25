@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { THEME_COLORS, THEME_KEY } from "./ThemeScript";
 
 type Theme = "light" | "dark";
@@ -26,25 +26,22 @@ function apply(t: Theme, animate: boolean) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[t]);
 }
 
+// The source of truth is <html data-theme> (set before paint by ThemeScript); watch it.
+function subscribe(cb: () => void) {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => mo.disconnect();
+}
+const current = (): Theme => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
 /** Sun/moon toggle. Persists the choice; with no choice saved it follows the system setting live. */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null); // null until mounted (the server can't know)
+  const theme = useSyncExternalStore(subscribe, current, () => null); // null on the server
 
   useEffect(() => {
-    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
     const mq = matchMedia("(prefers-color-scheme: dark)");
-    const onSystem = (e: MediaQueryListEvent) => {
-      if (stored()) return;
-      const t = e.matches ? "dark" : "light";
-      apply(t, true);
-      setTheme(t);
-    };
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== THEME_KEY) return;
-      const t = stored() ?? system();
-      apply(t, false);
-      setTheme(t);
-    };
+    const onSystem = (e: MediaQueryListEvent) => !stored() && apply(e.matches ? "dark" : "light", true);
+    const onStorage = (e: StorageEvent) => e.key === THEME_KEY && apply(stored() ?? system(), false);
     mq.addEventListener("change", onSystem);
     window.addEventListener("storage", onStorage);
     return () => {
@@ -53,14 +50,13 @@ export default function ThemeToggle() {
     };
   }, []);
 
-  const toggle = useCallback(() => {
-    const next: Theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  const toggle = () => {
+    const next: Theme = current() === "dark" ? "light" : "dark";
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {}
     apply(next, true);
-    setTheme(next);
-  }, []);
+  };
 
   const dark = theme === "dark";
   return (

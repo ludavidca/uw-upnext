@@ -11,9 +11,12 @@ export default function SearchBox() {
   const params = useSearchParams();
   const current = pathname === "/search" ? params.get("q") ?? "" : "";
   const [q, setQ] = useState(current);
+  const [shown, setShown] = useState(current); // re-sync the field when the URL's query changes
+  if (shown !== current) {
+    setShown(current);
+    setQ(current);
+  }
   const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setQ(current), [current]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
