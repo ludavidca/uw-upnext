@@ -5,6 +5,7 @@
 // title on the mat instead of a browser icon.
 import { useState, type CSSProperties } from "react";
 import type { UpnextEvent } from "@/lib/events";
+import { HeroAnchor } from "../shell/heroMorph";
 
 const TINTS = new Map<string, string>(); // sampled once per page load
 const SHAPES = new Map<string, "wide" | "tall">();
@@ -77,6 +78,7 @@ export default function CalMedia({ e, className = "", eager }: { e: UpnextEvent;
           onError={() => setState("broken")}
         />
       )}
+      <HeroAnchor id={e.id} image={e.image} />
     </div>
   );
 }

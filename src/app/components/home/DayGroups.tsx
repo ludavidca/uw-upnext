@@ -95,7 +95,7 @@ export default function DayGroups({ groups, selected, hrefFor }: DayGroupsProps)
             </GroupHead>
             {rows.length ? rows : <p className="emptyday">Nothing posted yet.</p>}
             {more > 0 && (
-              <Link className="gmore" href={calendarHref({ view: prefix ? "week" : "day", date: g.days[0] })}>
+              <Link className="gmore" href={calendarHref({ view: prefix ? "week" : "day", date: g.days[0] })} transitionTypes={["page-fwd"]}>
                 {more} more {prefix ? "this weekend" : `on ${DOW[g.days[0].getDay()]}`} in the calendar
                 <Icon name="right" small />
               </Link>

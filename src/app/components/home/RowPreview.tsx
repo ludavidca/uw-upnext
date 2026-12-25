@@ -132,7 +132,7 @@ export default function RowPreview({
     <div className="home-peek" ref={card} aria-hidden="true">
       {e && (
         <div key={e.id}>
-          <Media event={e} eager sizes="240px" />
+          <Media event={e} eager sizes="240px" heroLink={`.hrow-link[href*="event=${e.id}"]`} />
           <div className="peek-b">
             <div className="peek-t">
               <span className="time">{whenText(e)}</span>

@@ -25,6 +25,15 @@ export function parseCalendarParams(params: URLSearchParams | null): { view: Cal
   };
 }
 
+/** Page order for the slide direction between Home, Calendar and Search (layout.tsx, globals.css "page steps"). */
+const PAGES = ["/", "/calendar", "/search"];
+export function pageTypes(from: string, to: string): string[] {
+  const a = PAGES.indexOf(from), b = PAGES.indexOf(to.split("?")[0]);
+  return a < 0 || b < 0 || a === b ? [] : [b > a ? "page-fwd" : "page-back"];
+}
+/** <ViewTransition update> map for the page body: only page steps animate it. */
+export const PAGE_VT = { "page-fwd": "page-fwd", "page-back": "page-back", default: "none" } as const;
+
 export const searchHref = (q?: string) => (q && q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
 
 /** The current URL with `?event=` set (or removed, for id = null). Other params are kept. */

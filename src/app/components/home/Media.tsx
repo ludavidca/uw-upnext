@@ -4,6 +4,7 @@
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import type { UpnextEvent } from "@/lib/events";
+import { HeroAnchor } from "../shell/heroMorph";
 
 // Shared across mounts, so a picture seen once doesn't fade in again after navigation.
 const LOADED = new Set<string>();
@@ -56,9 +57,11 @@ interface MediaProps {
   /** The `sizes` hint for next/image. */
   sizes: string;
   eager?: boolean;
+  /** For a picture outside its event's link (the hover preview): selector for the link it stands for. */
+  heroLink?: string;
 }
 
-export default function Media({ event: e, className = "", sizes, eager }: MediaProps) {
+export default function Media({ event: e, className = "", sizes, eager, heroLink }: MediaProps) {
   const poster = isPoster(e);
   const [loaded, setLoaded] = useState(() => LOADED.has(e.id));
   const [failed, setFailed] = useState(() => FAILED.has(e.id));
@@ -75,6 +78,7 @@ export default function Media({ event: e, className = "", sizes, eager }: MediaP
           <span className="mfall-t" aria-hidden="true">{e.title}</span>
           <span className="mfall-c" aria-hidden="true">{e.handle}</span>
         </span>
+        <HeroAnchor id={e.id} image={e.image} link={heroLink} />
       </div>
     );
   }
@@ -103,6 +107,7 @@ export default function Media({ event: e, className = "", sizes, eager }: MediaP
           setFailed(true);
         }}
       />
+      <HeroAnchor id={e.id} image={e.image} link={heroLink} />
     </div>
   );
 }

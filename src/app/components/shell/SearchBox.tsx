@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { searchHref } from "@/lib/routes";
+import { pageTypes, searchHref } from "@/lib/routes";
 import SearchPalette from "../search/SearchPalette";
 import Icon from "./Icon";
 
@@ -16,10 +16,10 @@ export default function SearchBox() {
   const [open, setOpen] = useState(false);
 
   const close = useCallback(() => {
+    // Focus goes back to the button before the palette unmounts, so a pick that opens the event panel
+    // records the button as its opener (and the panel then takes focus itself).
+    button.current?.focus({ preventScroll: true });
     setOpen(false);
-    requestAnimationFrame(() => {
-      if (!document.querySelector(".evp")) button.current?.focus({ preventScroll: true });
-    });
   }, []);
 
   useEffect(() => {
@@ -31,11 +31,11 @@ export default function SearchBox() {
       const pageField = document.querySelector<HTMLInputElement>(".sr-page input[type=search]");
       if (pageField) pageField.focus();
       else if (button.current && button.current.offsetParent !== null) setOpen(true);
-      else router.push(searchHref());
+      else router.push(searchHref(), { transitionTypes: pageTypes(pathname, "/search") });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, pathname]);
 
   return (
     <>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DOW, MONTHS, isNow, sameDay, time12, TODAY, type UpnextEvent } from "@/lib/events";
 import EventMedia from "../event/EventMedia";
+import { timeUnknown } from "../calendar/model";
 import { excerpts, highlight } from "./model";
 
 function Hl({ text, words }: { text: string; words: string[] }) {
@@ -17,7 +18,7 @@ function Hl({ text, words }: { text: string; words: string[] }) {
 }
 
 const when = (e: UpnextEvent) =>
-  `${sameDay(e.start, TODAY) ? "Today" : `${DOW[e.start.getDay()]} ${MONTHS[e.start.getMonth()].slice(0, 3)} ${e.start.getDate()}`} · ${time12(e.start)}${isNow(e) ? " · now" : ""}`;
+  `${sameDay(e.start, TODAY) ? "Today" : `${DOW[e.start.getDay()]} ${MONTHS[e.start.getMonth()].slice(0, 3)} ${e.start.getDate()}`} · ${timeUnknown(e) ? "Time not posted" : time12(e.start)}${isNow(e) ? " · now" : ""}`;
 
 export default function ResultRow({
   event: e, href, words, index, active, option, open, onPick,

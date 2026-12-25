@@ -11,15 +11,16 @@ import { useEvents } from "@/lib/useEvents";
 import Icon from "../shell/Icon";
 import ResultRow from "../search/ResultRow";
 import { LAST_DAY, inWindow } from "../search/model";
+import { timeUnknown } from "../calendar/model";
 import ClubAvatar from "./ClubAvatar";
 import EventMedia from "./EventMedia";
 
-function ClubCard({ event: e, href, open }: { event: UpnextEvent; href: string; open: boolean }) {
+function ClubCard({ event: e, href, open, eager }: { event: UpnextEvent; href: string; open: boolean; eager?: boolean }) {
   return (
     <Link className={`club-card ${open ? "is-open" : ""}`} href={href} scroll={false} aria-current={open ? "true" : undefined}>
-      <EventMedia event={e} variant="card" />
+      <EventMedia event={e} variant="card" eager={eager} />
       <span className="club-meta tabular">
-        {shortDay(e.start)} · {timeRange(e.start, e.end)}
+        {shortDay(e.start)} · {timeUnknown(e) ? "Time not posted" : timeRange(e.start, e.end)}
         {isNow(e) && <span className="pill">Now</span>}
       </span>
       <span className="club-ctitle">{e.title}</span>
@@ -28,11 +29,12 @@ function ClubCard({ event: e, href, open }: { event: UpnextEvent; href: string; 
   );
 }
 
-function List({ events, hrefFor, openId }: { events: UpnextEvent[]; hrefFor: (id: string) => string; openId: string | null }) {
+function List({ events, hrefFor, openId, first }: { events: UpnextEvent[]; hrefFor: (id: string) => string; openId: string | null; first?: boolean }) {
   return (
     <>
       <div className="club-grid">
-        {events.map((e) => <ClubCard key={e.id} event={e} href={hrefFor(e.id)} open={openId === e.id} />)}
+        {/* the first row is above the fold (and the likely LCP): load it eagerly */}
+        {events.map((e, i) => <ClubCard key={e.id} event={e} href={hrefFor(e.id)} open={openId === e.id} eager={first && i < 4} />)}
       </div>
       <div className="club-rows">
         {events.map((e, i) => <ResultRow key={e.id} event={e} href={hrefFor(e.id)} words={[]} index={i} open={openId === e.id} />)}
@@ -86,7 +88,7 @@ export default function ClubView({ account }: { account: string }) {
       </header>
       <h2 className="club-sec">Coming up</h2>
       {up.length ? (
-        <List events={up} hrefFor={hrefFor} openId={openId} />
+        <List events={up} hrefFor={hrefFor} openId={openId} first />
       ) : (
         <p className="club-none">
           Nothing coming up before {monthDay(LAST_DAY)}. New events appear on the club’s Instagram first.
@@ -96,7 +98,7 @@ export default function ClubView({ account }: { account: string }) {
         <>
           <h2 className="club-sec">Earlier</h2>
           <div className="club-past">
-            <List events={past} hrefFor={hrefFor} openId={openId} />
+            <List events={past} hrefFor={hrefFor} openId={openId} first={!up.length} />
           </div>
         </>
       )}

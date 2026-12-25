@@ -45,7 +45,7 @@ export default function Home() {
       <h1 className="sr-only">What’s on at UW</h1>
       <Featured events={feat} selected={selected} hrefFor={hrefFor} />
       <DayGroups groups={groups} selected={selected} hrefFor={hrefFor} />
-      <Link className="seeweek link-u" href={calendarHref({ view: "week" })}>
+      <Link className="seeweek link-u" href={calendarHref({ view: "week" })} transitionTypes={["page-fwd"]}>
         See the whole week in the calendar <Icon name="right" small />
       </Link>
       <RowPreview root={root} byId={byId} disabled={!!selected} />

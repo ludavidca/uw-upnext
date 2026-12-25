@@ -1,9 +1,12 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { addTransitionType, startTransition, useCallback, useEffect, useRef } from "react";
 import { eventHref } from "@/lib/routes";
 import { useEvents } from "@/lib/useEvents";
 import EventPanel from "../event/EventPanel";
+import { usePanelState } from "./heroMorph";
+
+const CLOSE_MS = 320; // the close transition (globals.css, "event panel transitions"), then the URL follows
 
 /**
  * The single place that opens the event panel: reads `?event=<id>` on any page and renders
@@ -11,7 +14,9 @@ import EventPanel from "../event/EventPanel";
  * render the panel themselves. Mounted once in the layout, inside <Suspense>.
  *
  * Closing steps back through the history entries the panel added (so browser Back and the close button
- * agree); a panel opened from a pasted link closes by replacing the URL instead.
+ * agree); a panel opened from a pasted link closes by replacing the URL instead. Back/forward can't run a
+ * view transition (React skips them on popstate), so the close button first hides the panel inside one,
+ * letting the hero fly back into its picture, and steps the history once that has played.
  */
 export default function EventPanelSlot() {
   const params = useSearchParams();
@@ -19,6 +24,8 @@ export default function EventPanelSlot() {
   const router = useRouter();
   const { status, byId } = useEvents();
   const id = params.get("event");
+  const { dismissed, setDismissed } = usePanelState();
+  const timer = useRef(0);
 
   // How many history entries the open panel has pushed (0 for a direct load). Each entry remembers its
   // own count in history.state, so Back/Forward land on the right number.
@@ -35,7 +42,13 @@ export default function EventPanelSlot() {
     }
   }, [id]);
 
-  const close = useCallback(() => {
+  // The URL caught up (or moved on to another event): forget the dismissal and any pending step back.
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    if (!id) setDismissed(null);
+  }, [id, setDismissed]);
+
+  const leave = useCallback(() => {
     if (depth.current > 0) {
       const n = depth.current;
       depth.current = 0;
@@ -45,6 +58,17 @@ export default function EventPanelSlot() {
     }
   }, [router, pathname, params]);
 
-  if (!id) return null;
+  const close = useCallback(() => {
+    if (!id) return;
+    if (!("startViewTransition" in document)) return leave();
+    startTransition(() => {
+      addTransitionType("evp-close");
+      setDismissed(id);
+    });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(leave, CLOSE_MS);
+  }, [id, leave, setDismissed]);
+
+  if (!id || dismissed === id) return null;
   return <EventPanel id={id} event={byId.get(id) ?? null} loading={status === "loading"} onClose={close} />;
 }
