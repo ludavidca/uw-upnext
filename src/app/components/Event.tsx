@@ -47,7 +47,7 @@ export default function Event({
         <p className="w-1/2 h-flex flex justify-center items-center font-medium line-clamp-3 text-white">
           {description}
         </p>
-        <div className="w-[120px] h-[120px] rounded-2xl overflow-hidden flex-shrink-0 flex justify-center items-center md:ml-auto">
+        <div className="w-[120px] h-[120px] rounded-2xl overflow-hidden shrink-0 flex justify-center items-center md:ml-auto">
           <Image
             src={
               clubName === "WUSA" ? `${imgSource}` : `/InstagramImages/${url}.jpg`
