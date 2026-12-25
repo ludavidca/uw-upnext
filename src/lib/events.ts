@@ -153,7 +153,7 @@ export function normalizeEvents(raw: RawEvent[], today: Date = TODAY): EventData
     const start = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + shiftDays, s0.getHours(), s0.getMinutes());
     const isWusa = r.account === "WUSA";
     const loc = decode(d.location ?? "");
-    const locationMissing = !loc || /^(null|none|n\/a|unknown|tba|tbd)$/i.test(loc);
+    const locationMissing = !loc || /^(null|none|nan|n\/a|unknown|tba|tbd)$/i.test(loc);
     return {
       id: r.url,
       title: decode(d.event_name ?? "") || "Untitled event",
