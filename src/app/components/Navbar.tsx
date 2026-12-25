@@ -2,7 +2,7 @@ import React, { useState, KeyboardEvent } from "react";
 import { FaArrowRight } from "react-icons/fa"; // Import an arrow icon from react-icons
 import { events } from "./types/eventType";
 import { Dispatch, SetStateAction } from "react";
-import { textSearch } from "./functions/textSearch";
+import { textMatch } from "@/lib/search";
 
 
 interface NavbarProps {
@@ -34,7 +34,8 @@ export default function Navbar({onLogoClick, onSearch, setCategory, allEvents}:N
 
   // Exact text search over events.json. The old vector search (api/vectorEvents) is kept but unused.
   const runSearch = () => {
-    onSearch(textSearch(allEvents, query));
+    const d = (e: events) => e.event_details;
+    onSearch(textMatch(allEvents, query, (e) => ({ name: d(e).event_name ?? "", rest: [d(e).event_description, d(e).location, e.account, e.caption].join(" ") })));
     setQuery("");
   };
 
