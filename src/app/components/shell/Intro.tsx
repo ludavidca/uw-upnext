@@ -18,12 +18,12 @@ var q=location.search;if(/[?&]intro=0/.test(q))return;
 if(!/[?&]intro\\b/.test(q)&&sessionStorage.getItem('${KEY}')==='1')return;
 sessionStorage.setItem('${KEY}','1');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
-d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},6000)}catch(e){}})();`;
+d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},5000)}catch(e){}})();`;
   return <script dangerouslySetInnerHTML={{ __html: js }} />;
 }
 
 // S slows the whole choreography evenly (owner asked for a slower, more legible draw); every delay and duration scales.
-const S = 4;
+const S = 3;
 const sc = (d: number, l: number) => [d * S, l * S] as const;
 const T = { u: sc(0, 300), w: sc(170, 300), word: sc(400, 300), glide: sc(640, 360), rise: sc(640, 280), bg: sc(760, 240), main: sc(840, 240) };
 const END = 1000 * S;
