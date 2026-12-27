@@ -18,12 +18,15 @@ var q=location.search;if(/[?&]intro=0/.test(q))return;
 if(!/[?&]intro\\b/.test(q)&&sessionStorage.getItem('${KEY}')==='1')return;
 sessionStorage.setItem('${KEY}','1');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
-d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},3000)}catch(e){}})();`;
+d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},6000)}catch(e){}})();`;
   return <script dangerouslySetInnerHTML={{ __html: js }} />;
 }
 
-const T = { u: [0, 300], w: [170, 300], word: [400, 300], glide: [640, 360], rise: [640, 280], bg: [760, 240], main: [840, 240] } as const;
-const END = 1000;
+// S slows the whole choreography evenly (owner asked for a slower, more legible draw); every delay and duration scales.
+const S = 4;
+const sc = (d: number, l: number) => [d * S, l * S] as const;
+const T = { u: sc(0, 300), w: sc(170, 300), word: sc(400, 300), glide: sc(640, 360), rise: sc(640, 280), bg: sc(760, 240), main: sc(840, 240) };
+const END = 1000 * S;
 const EXPO = "cubic-bezier(.16,1,.3,1)", DRAW = "cubic-bezier(.55,.05,.3,1)";
 // the rise leads the glide, so the lockup is up in the bar before it slides left over the tabs
 const GLIDE = "cubic-bezier(.65,0,.2,1)", RISE = "cubic-bezier(.2,.7,.1,1)";
@@ -93,7 +96,7 @@ function play(ov: HTMLElement): () => void {
   };
   run(lock.querySelector(".m-u")!, [{ strokeDashoffset: 1.12 }, { strokeDashoffset: 0 }], T.u, DRAW);
   run(lock.querySelector(".m-w")!, [{ strokeDashoffset: 1.12 }, { strokeDashoffset: 0 }], T.w, DRAW);
-  const safety = setTimeout(finish, 2600);
+  const safety = setTimeout(finish, END + 1600);
 
   // The rest needs the wordmark's real width, so wait (briefly) for the display font first.
   const wcs = getComputedStyle(logo.querySelector(".wordmark")!);
