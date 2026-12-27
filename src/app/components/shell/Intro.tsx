@@ -18,15 +18,19 @@ var q=location.search;if(/[?&]intro=0/.test(q))return;
 if(!/[?&]intro\\b/.test(q)&&sessionStorage.getItem('${KEY}')==='1')return;
 sessionStorage.setItem('${KEY}','1');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
-d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},5000)}catch(e){}})();`;
+d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},6000)}catch(e){}})();`;
   return <script dangerouslySetInnerHTML={{ __html: js }} />;
 }
 
-// S slows the whole choreography evenly (owner asked for a slower, more legible draw); every delay and duration scales.
-const S = 3;
-const sc = (d: number, l: number) => [d * S, l * S] as const;
-const T = { u: sc(0, 300), w: sc(170, 300), word: sc(400, 300), glide: sc(640, 360), rise: sc(640, 280), bg: sc(760, 240), main: sc(840, 240) };
-const END = 1000 * S;
+// [delay, duration] in ms. Owner-tuned pacing: the U·W draws quickly, "Upnext" takes its time to arrive,
+// then the lockup rises and glides into the bar at an unhurried pace while the cover lifts.
+const T = {
+  u: [0, 500], w: [280, 500],
+  word: [700, 1300],
+  glide: [1900, 1400], rise: [1900, 1100],
+  bg: [2400, 900], main: [2700, 900],
+} as const;
+const END = 3300; // the glide's end: the lockup lands in the top bar
 const EXPO = "cubic-bezier(.16,1,.3,1)", DRAW = "cubic-bezier(.55,.05,.3,1)";
 // the rise leads the glide, so the lockup is up in the bar before it slides left over the tabs
 const GLIDE = "cubic-bezier(.65,0,.2,1)", RISE = "cubic-bezier(.2,.7,.1,1)";
