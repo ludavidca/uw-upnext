@@ -1,6 +1,7 @@
 // Search results for the /search page and the desktop palette: exact matching (lib/search), upcoming
 // events only, narrowed by filter chips, grouped by day. Plus highlighting and description excerpts.
-import { addDays, dateKey, isPast, mondayOf, sameDay, TODAY, type UpnextEvent } from "@/lib/events";
+import { addDays, dateKey, isPast, mondayOf, sameDay, TODAY, withoutReposts, type UpnextEvent } from "@/lib/events";
+import { withoutOldDates } from "@/lib/descriptions";
 import { normalize, queryWords, searchEvents } from "@/lib/search";
 
 export const CHIPS: { key: string; label: string }[] = [
@@ -18,13 +19,16 @@ export const CHIPS: { key: string; label: string }[] = [
 export const SUGGESTED_CATS = ["Tech", "Music", "Sports", "Culture", "Design", "Network"];
 export const chipLabel = (k: string) => CHIPS.find((c) => c.key === k)?.label ?? k;
 
-function chipFilter(e: UpnextEvent, chip: string) {
+const TIME_CHIPS = new Set(["tonight", "weekend"]);
+function timeChip(e: UpnextEvent, chip: string) {
   if (chip === "tonight") return sameDay(e.start, TODAY);
-  if (chip === "weekend") {
-    const sat = addDays(mondayOf(TODAY), 5);
-    return e.start >= sat && e.start < addDays(sat, 2);
-  }
-  return e.categories.includes(chip);
+  const sat = addDays(mondayOf(TODAY), 5);
+  return e.start >= sat && e.start < addDays(sat, 2);
+}
+/** As in the Calendar's week filters: time chips narrow, categories widen (Music + Tech shows both). */
+function chipFilter(e: UpnextEvent, chips: string[]) {
+  const cats = chips.filter((c) => !TIME_CHIPS.has(c));
+  return chips.every((c) => !TIME_CHIPS.has(c) || timeChip(e, c)) && (!cats.length || cats.some((c) => e.categories.includes(c)));
 }
 
 /** The last day of the demo window (this week and the next two), as the prototype shows. */
@@ -32,11 +36,12 @@ export const LAST_DAY = addDays(mondayOf(TODAY), 20);
 /** Not over yet, and starting inside the demo window. */
 export const inWindow = (e: UpnextEvent) => !isPast(e) && e.start < addDays(LAST_DAY, 1);
 
-/** Upcoming events (in the window) matching every query word and every chip, soonest first. */
+/** Upcoming events (in the window, reposts dropped) matching every query word, every time chip and any
+ *  category chip, soonest first. */
 export function searchResults(events: UpnextEvent[], q: string, chips: string[]) {
-  const ahead = events.filter(inWindow);
+  const ahead = withoutReposts(events).filter(inWindow);
   const hits = queryWords(q).length ? searchEvents(ahead, q) : ahead;
-  return hits.filter((e) => chips.every((c) => chipFilter(e, c))).sort((a, b) => a.start.getTime() - b.start.getTime());
+  return hits.filter((e) => chipFilter(e, chips)).sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 export function groupByDay(list: UpnextEvent[]) {
@@ -103,7 +108,7 @@ export function excerpts(e: UpnextEvent, words: string[]): string[] {
   const visible = [e.title, e.handle, e.locationMissing ? "" : e.location].join(" ");
   const missing = words.filter((w) => !ranges(visible, [w]).length);
   if (!missing.length) return [];
-  const fields = [e.description, e.categories.join(" · ")].filter(Boolean);
+  const fields = [withoutOldDates(e.description), e.categories.join(" · ")].filter(Boolean);
   const out: string[] = [];
   const used = new Set<string>();
   for (const w of missing) {

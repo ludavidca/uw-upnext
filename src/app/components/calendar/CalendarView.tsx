@@ -3,7 +3,8 @@
 // pure render of it. Calendar links carry a transition type (transitions.ts) and the <ViewTransition>
 // below maps it to a slide, or to a zoom between a month cell and its day.
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, ViewTransition } from "react";
+import { withoutReposts } from "@/lib/events";
 import { eventHref, parseCalendarParams } from "@/lib/routes";
 import { useEvents } from "@/lib/useEvents";
 import DayView from "./DayView";
@@ -21,7 +22,8 @@ export default function CalendarView() {
   const params = useSearchParams();
   const pathname = usePathname();
   const { view, date } = parseCalendarParams(params);
-  const { status, events } = useEvents();
+  const { status, events: all } = useEvents();
+  const events = useMemo(() => withoutReposts(all), [all]);
   const selId = params.get("event");
   const [filters, setFilters] = useState<ReadonlySet<string>>(new Set());
   // the first render with events rises in; later steps are carried by the view transitions

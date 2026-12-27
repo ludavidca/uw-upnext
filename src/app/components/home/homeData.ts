@@ -15,21 +15,11 @@ export { DOW, NOW };
 /** Rows shown per group before "+N more". */
 export const GROUP_CAP = 6;
 
-/**
- * Per group: drop repeat posts (same account, start and title, ignoring case), and move time-TBA posts to
- * the end of their day so real times lead.
- */
+/** Per group: move time-TBA posts to the end of their day so real times lead. (Reposts are dropped upstream.) */
 export function tidyGroups(groups: HomeGroup[]): HomeGroup[] {
   return groups.map((g) => {
-    const seen = new Set<string>();
-    const unique = g.events.filter((e) => {
-      const k = `${e.account}|${e.start.getTime()}|${e.title.trim().toLowerCase()}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
     const events = g.days.flatMap((d) => {
-      const day = unique.filter((e) => sameDay(e.start, d));
+      const day = g.events.filter((e) => sameDay(e.start, d));
       return [...day.filter((e) => !timeTBA(e)), ...day.filter(timeTBA)];
     });
     return { ...g, events };

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useRef } from "react";
-import { featured, homeGroups } from "@/lib/events";
+import { featured, homeGroups, withoutReposts } from "@/lib/events";
 import { calendarHref, eventHref } from "@/lib/routes";
 import { useEvents } from "@/lib/useEvents";
 import Icon from "../shell/Icon";
@@ -16,7 +16,8 @@ import { tidyGroups } from "./homeData";
 import "./home.css";
 
 export default function Home() {
-  const { status, events, byId } = useEvents();
+  const { status, events: all, byId } = useEvents();
+  const events = useMemo(() => withoutReposts(all), [all]);
   const params = useSearchParams();
   const pathname = usePathname();
   const selected = params.get("event");

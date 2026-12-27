@@ -83,6 +83,8 @@ Every `Date` is wall-clock Waterloo time: its local fields read as America/Toron
 Other normalisation:
 - An end that's missing, isn't after the start, or is more than 24 hours after it becomes `null`. Show the start only.
 - Duplicate posts (collabs) collapse by shortcode. The kept entry is the one whose account isn't @-tagged in its own caption, otherwise the first.
+- Reposts (same account, start and title) are display-only: views pass `events` through `withoutReposts()` (Home, Calendar, Search, club pages).
+- Descriptions render through `withoutOldDates()` (`src/lib/descriptions.ts`), which drops original-year phrases like "on Feb 13th" (keeping a weekday: "on Tuesday").
 - Rows with an unparseable start are dropped.
 
 ## Where phase 2 goes
@@ -103,4 +105,5 @@ Rules:
 
 - **Load intro** (`shell/Intro.tsx`). It runs once per session, takes about 1 s, and any tap or key skips it. It is off under reduced motion. `IntroScript` decides before first paint, so it never flashes. The page renders underneath, so LCP isn't held back. Add `?intro` to force it and `?intro=0` to skip it.
 - **Shared-element hero** (`shell/heroMorph.tsx`). The image of the card or row you clicked morphs into the panel hero through React `<ViewTransition name="evp-hero">`. Closing reverses it with the `evp-close` transition type. Image sources use `<HeroAnchor>`. The panel's view transitions must stay direct children of a fragment: a new host element around them stops `enter` and `exit` from firing.
-- **Page steps.** Home, Calendar and Search slide in nav order (`pageTypes` in `src/lib/routes.ts`). Opacity hands over within 100 ms, so old and new text never overlap.
+- **Page steps.** Home, Calendar and Search slide in nav order (`pageTypes` in `src/lib/routes.ts`). The old page is gone before the new one fades in, so old and new text never overlap; calendar steps hand over the same way. On phones the bottom nav gets its own layer during these steps, so page text never shows through it.
+- **Pace.** `--vt` in `globals.css` (currently 4) multiplies every view-transition duration and delay: the hero, the panel and sheet, page steps and calendar steps. `EventPanelSlot` reads it for the close delay. The load intro, hovers, presses, shimmer and image fades don't use it, and reduced motion keeps its own short fades.

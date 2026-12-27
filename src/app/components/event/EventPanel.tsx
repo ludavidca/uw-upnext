@@ -4,6 +4,7 @@
 // never reflows and clicking another row behind it switches events. Phone: a bottom sheet.
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
+import { withoutOldDates } from "@/lib/descriptions";
 import { NOW, isNow, isPast, longDay, sameDay, timeRange, TODAY, type UpnextEvent } from "@/lib/events";
 import { clubHref, googleCalendarUrl, icsHref, outlookCalendarUrl } from "@/lib/club";
 import Icon from "../shell/Icon";
@@ -179,7 +180,7 @@ export default function EventPanel({ id, event, loading, onClose }: EventPanelPr
                   {event.locationMissing && <span>Check the club’s {isWusa ? "event page" : "Instagram post"}</span>}
                 </div>
               </div>
-              {event.description && <p className="evp-desc">{event.description}</p>}
+              {event.description && <p className="evp-desc">{withoutOldDates(event.description)}</p>}
               {event.categories.length > 0 && (
                 <ul className="evp-cats" aria-label="Categories">
                   {event.categories.map((c) => (

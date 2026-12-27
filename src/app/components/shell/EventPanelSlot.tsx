@@ -7,6 +7,12 @@ import EventPanel from "../event/EventPanel";
 import { usePanelState } from "./heroMorph";
 
 const CLOSE_MS = 320; // the close transition (globals.css, "event panel transitions"), then the URL follows
+/** CLOSE_MS at the page's view-transition pace (`--vt` in globals.css); reduced motion keeps the short close. */
+function closeDelay() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return CLOSE_MS;
+  const vt = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vt"));
+  return CLOSE_MS * (vt > 0 ? vt : 1);
+}
 
 /**
  * The single place that opens the event panel: reads `?event=<id>` on any page and renders
@@ -66,7 +72,7 @@ export default function EventPanelSlot() {
       setDismissed(id);
     });
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(leave, CLOSE_MS);
+    timer.current = window.setTimeout(leave, closeDelay());
   }, [id, leave, setDismissed]);
 
   if (!id || dismissed === id) return null;
