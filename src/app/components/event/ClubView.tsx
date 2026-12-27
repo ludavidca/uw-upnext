@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
-import { isNow, isPast, monthDay, shortDay, timeRange, type UpnextEvent } from "@/lib/events";
+import { isNow, isPast, monthDay, shortDay, timeRange, withoutReposts, type UpnextEvent } from "@/lib/events";
 import { clubEvents, clubInstagram } from "@/lib/club";
 import { eventHref } from "@/lib/routes";
 import { useEvents } from "@/lib/useEvents";
@@ -47,7 +47,7 @@ export default function ClubView({ account }: { account: string }) {
   const { status, events } = useEvents();
   const pathname = usePathname();
   const params = useSearchParams();
-  const list = useMemo(() => clubEvents(events, account), [events, account]);
+  const list = useMemo(() => withoutReposts(clubEvents(events, account)), [events, account]);
   const up = list.filter(inWindow);
   const past = list.filter((e) => isPast(e)).reverse().slice(0, 8); // the most recent few
   const openId = params.get("event");

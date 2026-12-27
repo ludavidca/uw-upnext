@@ -1080,39 +1080,42 @@
   pointer-events: none;
 }
 /* View transitions (types from transitions.ts; React adds the class to the calendar body's snapshot).
-   Steps slide 18px in their direction; month -> day grows out of the tapped cell; day -> month settles back. */
+   Steps slide 18px in their direction; month -> day grows out of the tapped cell; day -> month settles back.
+   Timings are multiples of --vt (globals.css). Movement and opacity run as separate animations: the old view
+   eases out and is gone at 90, when the new one starts to appear (and slide), so two calendars never print
+   over each other. */
 ::view-transition-group(.cal-fwd),
 ::view-transition-group(.cal-back),
 ::view-transition-group(.cal-zin),
 ::view-transition-group(.cal-zout) {
-  animation-duration: 0.26s;
+  animation-duration: calc(0.26s * var(--vt));
   animation-timing-function: var(--ease);
 }
 ::view-transition-old(.cal-fwd) {
-  animation: cal-out-l 0.16s var(--ease) both;
+  animation: cal-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both, cal-out-l calc(0.16s * var(--vt)) var(--ease) both;
 }
 ::view-transition-new(.cal-fwd) {
-  animation: cal-in-r 0.24s var(--ease) both;
+  animation: cal-fade-in calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both, cal-in-r calc(0.24s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both;
 }
 ::view-transition-old(.cal-back) {
-  animation: cal-out-r 0.16s var(--ease) both;
+  animation: cal-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both, cal-out-r calc(0.16s * var(--vt)) var(--ease) both;
 }
 ::view-transition-new(.cal-back) {
-  animation: cal-in-l 0.24s var(--ease) both;
+  animation: cal-fade-in calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both, cal-in-l calc(0.24s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both;
 }
 ::view-transition-old(.cal-zin) {
-  animation: cal-fade-out 0.16s var(--ease) both;
+  animation: cal-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both;
 }
 ::view-transition-new(.cal-zin) {
   transform-origin: var(--cal-zx, 50%) var(--cal-zy, 30%);
-  animation: cal-zoom-in 0.3s var(--ease) both;
+  animation: cal-fade-in calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both, cal-zoom-in calc(0.3s * var(--vt)) var(--ease) both;
 }
 ::view-transition-old(.cal-zout) {
   transform-origin: 50% 20%;
-  animation: cal-zoom-out 0.2s var(--ease) both;
+  animation: cal-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both, cal-zoom-out calc(0.2s * var(--vt)) var(--ease) both;
 }
 ::view-transition-new(.cal-zout) {
-  animation: cal-fade-in 0.24s var(--ease) 0.06s both;
+  animation: cal-fade-in calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both;
 }
 /* the segmented control holds still and shows its live thumb sliding */
 ::view-transition-old(cal-seg) {
@@ -1122,44 +1125,35 @@
   animation: none;
 }
 ::view-transition-group(cal-seg) {
-  animation-duration: 0.26s;
+  animation-duration: calc(0.26s * var(--vt));
 }
 @keyframes cal-in-r {
   from {
-    opacity: 0;
     transform: translateX(18px);
   }
 }
 @keyframes cal-in-l {
   from {
-    opacity: 0;
     transform: translateX(-18px);
   }
 }
 @keyframes cal-out-l {
   to {
-    opacity: 0;
     transform: translateX(-18px);
   }
 }
 @keyframes cal-out-r {
   to {
-    opacity: 0;
     transform: translateX(18px);
   }
 }
 @keyframes cal-zoom-in {
   from {
-    opacity: 0;
     transform: scale(0.35);
-  }
-  60% {
-    opacity: 1;
   }
 }
 @keyframes cal-zoom-out {
   to {
-    opacity: 0;
     transform: scale(0.94);
   }
 }

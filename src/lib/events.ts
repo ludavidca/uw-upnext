@@ -183,6 +183,20 @@ export async function loadEvents(url = "/events.json"): Promise<EventData> {
 }
 
 /* ---------- queries ---------- */
+/**
+ * Display-only: a club that posts the same event twice (same account, start and title, ignoring case) shows
+ * once. The first is kept, which in `events` order is the most-liked. The JSON is untouched.
+ */
+export function withoutReposts(events: UpnextEvent[]): UpnextEvent[] {
+  const seen = new Set<string>();
+  return events.filter((e) => {
+    const k = `${e.account}|${e.start.getTime()}|${e.title.trim().toLowerCase()}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /** For past/now/layout only: an event with no end counts as one hour long. */
 export const endOf = (e: UpnextEvent) => e.end ?? new Date(e.start.getTime() + 3_600_000);
 export const isPast = (e: UpnextEvent, now: Date = NOW) => endOf(e) <= now;

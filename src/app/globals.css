@@ -132,6 +132,9 @@
   --display: var(--font-unbounded), "Unbounded", var(--font-nunito), system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* view-transition pace: every hero, panel, page and calendar-step duration and delay is a multiple of this.
+     Not used by the load intro, hovers, presses, shimmer or image fades, nor under reduced motion. */
+  --vt: 4;
   --nav-h: 64px;
   --topbar-h: 56px;
   color-scheme: light;
@@ -1600,7 +1603,7 @@ html.intro-on .topbar .tabs {
 }
 ::view-transition-group(.evp-hero) {
   z-index: 1;
-  animation-duration: 0.36s;
+  animation-duration: calc(0.36s * var(--vt));
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ::view-transition-image-pair(.evp-hero) {
@@ -1618,18 +1621,16 @@ html.intro-on .topbar .tabs {
   animation: none;
 }
 ::view-transition-old(.evp-hero) {
-  animation: ev-fade-out 60ms linear both;
+  animation: ev-fade-out calc(60ms * var(--vt)) linear both;
 }
 :root:active-view-transition-type(evp-close)::view-transition-group(.evp-hero) {
-  animation-duration: 0.3s;
+  animation-duration: calc(0.3s * var(--vt));
   animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
 }
 :root:active-view-transition-type(evp-close)::view-transition-old(.evp-hero) {
-  animation: evp-hero-settle 0.3s linear both;
-}
-@keyframes evp-hero-settle {
-  0%, 72% { opacity: 1; }
-  100% { opacity: 0; }
+  /* solid for the whole flight, then a quick dissolve into the picture; the dissolve isn't scaled by --vt,
+     because the hero's cover crop and the card's contained poster differ and would show doubled for longer */
+  animation: ev-fade-out 84ms linear calc(0.3s * var(--vt) - 84ms) both;
 }
 
 /* ---------- event panel transitions (EventPanel.tsx) ----------
@@ -1638,19 +1639,19 @@ html.intro-on .topbar .tabs {
    leaves the same way, faster. (The negative insets keep its shadow in the reveal.) */
 ::view-transition-group(.evp-in),
 ::view-transition-group(.evp-out) {
-  animation-duration: 0.32s;
+  animation-duration: calc(0.32s * var(--vt));
 }
 ::view-transition-new(.evp-in) {
-  animation: evp-sheet-up 0.34s var(--ease) both;
+  animation: evp-sheet-up calc(0.34s * var(--vt)) var(--ease) both;
 }
 ::view-transition-old(.evp-out) {
-  animation: evp-sheet-down 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: evp-sheet-down calc(0.22s * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both;
 }
 ::view-transition-new(.evp-veil-in) {
-  animation: ev-fade 0.26s var(--ease) both;
+  animation: ev-fade calc(0.26s * var(--vt)) var(--ease) both;
 }
 ::view-transition-old(.evp-veil-out) {
-  animation: ev-fade-out 0.22s var(--ease) both;
+  animation: ev-fade-out calc(0.22s * var(--vt)) var(--ease) both;
 }
 @keyframes evp-sheet-up { from { transform: translateY(100%); } }
 @keyframes evp-sheet-down { to { transform: translateY(100%); } }
@@ -1664,30 +1665,40 @@ html.intro-on .topbar .tabs {
 }
 @media (min-width: 900px) {
   ::view-transition-new(.evp-in) {
-    animation: evp-panel-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: evp-panel-in calc(0.3s * var(--vt)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   ::view-transition-old(.evp-out) {
-    animation: evp-panel-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: evp-panel-out calc(0.2s * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both;
   }
 }
 
 /* ---------- page steps: Home, Calendar, Search (layout.tsx; same 18px slide as the calendar's) ---------- */
 ::view-transition-group(.page-fwd),
 ::view-transition-group(.page-back) {
-  animation-duration: 0.26s;
+  animation-duration: calc(0.26s * var(--vt));
   animation-timing-function: var(--ease);
 }
-/* opacity hands over quickly (old gone by 90ms, new from 100ms) while the slide keeps its calendar timing,
-   so the two pages never print over each other */
-::view-transition-old(.page-fwd) { animation: ev-fade-out 90ms linear both, page-out-l 0.16s var(--ease) both; }
+/* opacity hands over (times --vt): the old page eases out and is gone at 90, the new one fades in and slides
+   from 90, so the two pages never print over each other and there's no empty frame between them */
+::view-transition-old(.page-fwd) { animation: ev-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both, page-out-l calc(0.16s * var(--vt)) var(--ease) both; }
 ::view-transition-new(.page-fwd),
 :root:active-view-transition-type(page-fwd)::view-transition-new(cal-seg) {
-  animation: ev-fade 0.14s var(--ease) 0.1s both, page-in-r 0.24s var(--ease) 0.04s both;
+  animation: ev-fade calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both, page-in-r calc(0.24s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both;
 }
-::view-transition-old(.page-back) { animation: ev-fade-out 90ms linear both, page-out-r 0.16s var(--ease) both; }
+::view-transition-old(.page-back) { animation: ev-fade-out calc(90ms * var(--vt)) cubic-bezier(0.4, 0, 1, 1) both, page-out-r calc(0.16s * var(--vt)) var(--ease) both; }
 ::view-transition-new(.page-back),
 :root:active-view-transition-type(page-back)::view-transition-new(cal-seg) {
-  animation: ev-fade 0.14s var(--ease) 0.1s both, page-in-l 0.24s var(--ease) 0.04s both;
+  animation: ev-fade calc(0.14s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both, page-in-l calc(0.24s * var(--vt)) var(--ease) calc(90ms * var(--vt)) both;
+}
+/* the phone nav floats over the page: during page and calendar steps it gets its own (live) layer above the
+   sliding content, so page text never shows through its labels. The event sheet still covers it. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(page-fwd, page-back, cal-fwd, cal-back, cal-zin, cal-zout) .bnav {
+    view-transition-name: bnav;
+  }
+  ::view-transition-old(bnav) { display: none; }
+  ::view-transition-new(bnav) { animation: none; }
+  ::view-transition-group(bnav) { animation: none; z-index: 2; }
 }
 @keyframes page-in-r { from { transform: translateX(18px); } }
 @keyframes page-in-l { from { transform: translateX(-18px); } }
